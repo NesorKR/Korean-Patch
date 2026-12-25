@@ -1,0 +1,35 @@
+{
+  "children": {
+    "index": [
+      {
+        "type": "CCLayer",
+        "index": 0,
+        "children": {
+          "index": [
+            {
+              "type": "CCSprite",
+              "index": 0,
+              "attributes": {
+                "visible": false
+              }
+            },
+            {
+              "type": "CCSprite",
+              "index": 1,
+              "attributes": {
+                "sprite": "label_shards_002.png"
+              }
+            },
+            {
+              "type": "CCSprite",
+              "index": 2,
+              "attributes": {
+                "visible": false
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

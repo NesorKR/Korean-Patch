@@ -1,0 +1,42 @@
+name: "번역 제보 (오번역 / 미번역 / UI 깨짐)"
+description: "오번역, 미번역 문구, 글자 겹침/줄바꿈 또는 폰트 문제를 제보해 주세요."
+title: "[제보] "
+labels: ["translation"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: 제보 유형
+      options:
+        - 오번역 (어색하거나 잘못된 번역)
+        - 미번역 (영어로 그대로 나옴)
+        - UI 깨짐 (글자 겹침 / 버튼 넘침 / 줄바꿈)
+        - 폰트 문제 (글자 안 나옴 / 크기 불균형)
+    validations:
+      required: true
+
+  - type: input
+    id: screen
+    attributes:
+      label: 발생한 화면
+      placeholder: "예: 설정 > 그래픽, 레벨 검색, 일시정지 화면 등"
+    validations:
+      required: true
+
+  - type: textarea
+    id: texts
+    attributes:
+      label: 원문 / 현재 번역 / 제안 번역
+      description: 확인 가능한 영어 원문과 현재 표시된 문구, 수정 제안이 있다면 적어주세요.
+      value: |
+        - 영어 원문: 
+        - 현재 표시: 
+        - 수정 제안: 
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 스크린샷 또는 추가 설명
+      description: 스크린샷을 드래그해 첨부해 주시면 수정에 큰 도움이 됩니다.

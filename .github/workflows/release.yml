@@ -1,0 +1,123 @@
+name: Release Geode Mod
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Release channel"
+        required: true
+        default: "alpha"
+        type: choice
+        options:
+          - alpha
+          - beta
+          - release
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+          - target: win
+          - target: macm1
+          - target: macintel
+          - target: ios
+          - target: android32
+          - target: android64
+
+    name: Build ${{ matrix.config.target }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: geode-sdk/build-geode-mod-docker@v1
+        with:
+          target: ${{ matrix.config.target }}
+          upload: true
+
+  release:
+    name: Package & Publish Release
+    runs-on: ubuntu-latest
+    needs: ["build"]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: geode-sdk/build-geode-mod-docker/merge@v1
+        with:
+          upload: true
+
+      - name: Determine tag and prerelease flag
+        id: meta
+        shell: bash
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${{ github.ref_name }}"
+          elif [[ "${{ github.ref_name }}" == "alpha" ]]; then
+            TAG="alpha-latest"
+          elif [[ "${{ github.ref_name }}" == "beta" ]]; then
+            TAG="beta-latest"
+          elif [[ "${{ inputs.channel }}" == "release" ]]; then
+            TAG="release-$(date +%Y%m%d-%H%M%S)"
+          elif [[ "${{ inputs.channel }}" == "beta" ]]; then
+            TAG="beta-latest"
+          else
+            TAG="alpha-latest"
+          fi
+
+          if [[ "$TAG" == *beta* || "$TAG" == *alpha* || "$TAG" == *rc* || "${{ github.ref_name }}" == "alpha" || "${{ github.ref_name }}" == "beta" || "${{ inputs.channel }}" == "alpha" || "${{ inputs.channel }}" == "beta" ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Create or Update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          FILES=(/tmp/output/*.geode)
+          if [[ ${#FILES[@]} -eq 0 ]]; then
+            echo "No .geode file found in /tmp/output"
+            exit 1
+          fi
+
+          TAG="${{ steps.meta.outputs.tag }}"
+          PRERELEASE="${{ steps.meta.outputs.prerelease }}"
+
+          if [[ "$TAG" == "alpha-latest" ]]; then
+            NOTES="Rolling alpha build from commit ${{ github.sha }}"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "${FILES[@]}" --clobber
+              gh release edit "$TAG" --prerelease --title "Alpha (Latest)" --notes "$NOTES"
+            else
+              gh release create "$TAG" "${FILES[@]}" --prerelease --target alpha --title "Alpha (Latest)" --notes "$NOTES"
+            fi
+          elif [[ "$TAG" == "beta-latest" ]]; then
+            NOTES="Rolling beta build from commit ${{ github.sha }}"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "${FILES[@]}" --clobber
+              gh release edit "$TAG" --prerelease --title "Beta (Latest)" --notes "$NOTES"
+            else
+              gh release create "$TAG" "${FILES[@]}" --prerelease --target beta --title "Beta (Latest)" --notes "$NOTES"
+            fi
+          else
+            FLAGS=(--generate-notes --title "$TAG")
+            if [[ "$PRERELEASE" == "true" ]]; then
+              FLAGS+=(--prerelease)
+            fi
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "${FILES[@]}" --clobber
+            else
+              gh release create "$TAG" "${FILES[@]}" "${FLAGS[@]}"
+            fi
+          fi

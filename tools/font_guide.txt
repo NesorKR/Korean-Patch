@@ -1,0 +1,35 @@
+============================================================
+Korean Patch 폰트 재생성 시 후처리 가이드
+============================================================
+
+1. 파일 이름 규칙 (resources/fonts/ 폴더)
+   - bigFont-uhd_ko_KR.fnt  / bigFont-uhd_ko_KR.png
+   - goldFont-uhd_ko_KR.fnt / goldFont-uhd_ko_KR.png
+   - chatFont-uhd_ko_KR.fnt / chatFont-uhd_ko_KR.png
+   * 각 .fnt 파일 3번째 줄 `page id=0 file="..."` 이 실제 PNG 파일명과 같아야 합니다.
+   * pages=1 (1장), 8192x4096 이하 RGBA PNG 권장.
+
+2. BMFont 내보내기 권장 크기
+   - bigFont : 128px (또는 원하는 크기), Outline=12~14
+   - goldFont: 110~115px (GD 원본 goldFont 높이와 비슷), Outline=12~14
+   - chatFont: size=64 (양수, "Match char height" 체크 해제)
+
+3. 폰트 새로 넣은 뒤 자동 후처리 스크립트 실행
+   아래 명령어 한 줄이면:
+     (1) goldFont에 #ffa00a(위) -> #ffe64a(아래) 그라데이션 적용
+     (2) bigFont/goldFont 한글 높이를 영문 대문자(A-Z) 높이에 맞춰 축소 및 세로 정렬
+     (3) 누락된 가운뎃점(·, id=183) 및 투명 불릿(•, id=8226)을 마침표(id=46) 좌표로 연결
+     (4) Drop shadow 보정 (+6px, +6px)
+     (5) ko_KR.json 전체와 대조해 누락 문자 0건 검증
+   까지 한 번에 처리됩니다:
+
+     python tools/process_fonts.py --gold-gradient --offset 6
+
+   * 만약 이미 그라데이션이 들어간 goldFont라면 --gold-gradient 를 빼고 실행하세요:
+     python tools/process_fonts.py --offset 6
+
+   * 현재 상태 확인만 하려면:
+     python tools/process_fonts.py --check
+
+4. 게임 적용
+   deploy.bat 실행 (또는 cmake --build build --config RelWithDebInfo --target Korean_Patch_PACKAGE)

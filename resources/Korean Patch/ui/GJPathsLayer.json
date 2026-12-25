@@ -1,0 +1,39 @@
+{
+  "children": {
+    "index": [
+      {
+        "type": "CCLayer",
+        "index": 0,
+        "children": {
+          "index": [
+            {
+              "type": "CCSprite",
+              "index": 1,
+              "attributes": {
+                "visible": false
+              }
+            },
+            {
+              "type": "CCSprite",
+              "index": 2,
+              "attributes": {
+                "sprite": "label_paths_002.png",
+                "position": {
+                  "x": 284.5,
+                  "y": 163
+                }
+              }
+            },
+            {
+              "type": "CCSprite",
+              "index": 3,
+              "attributes": {
+                "visible": false
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

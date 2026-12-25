@@ -1,0 +1,85 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "nesor.korean-patch",
+	"name": "Korean Patch",
+	"version": "v1.0.0",
+	"early-load": true,
+	"developer": "Nesor",
+	"description": "Korean localization patch for Geometry Dash.",
+	"dependencies": {
+		"geode.node-ids": ">=v1.23.3",
+		"uproxide.happy_textures": ">=v2.1.15-beta.1"
+	},
+	"links": {
+		"source": "https://github.com/NesorKR/Korean-Patch-alpha-beta"
+	},
+	"issues": {
+		"url": "https://github.com/NesorKR/Korean-Patch-alpha-beta/issues",
+		"info": "오번역·미번역 및 UI 깨짐 제보는 GitHub Issues로 남겨주세요."
+	},
+	"settings": {
+		"enabled": {
+			"name": "Enable Patch",
+			"description": "Toggle localization and font replacement.",
+			"type": "bool",
+			"default": true
+		},
+		"toggle-language": {
+			"name": "Quick KO/EN Toggle",
+			"description": "Hotkey to switch between Korean and English in-game.",
+			"type": "keybind",
+			"default": "F8"
+		},
+		"locale": {
+			"name": "Language Locale",
+			"description": "Locale code for translation JSON (<locale>.json) and font files (e.g. bigFont_ko_KR-uhd.fnt).",
+			"type": "string",
+			"default": "ko_KR"
+		},
+		"replace-fonts": {
+			"name": "Replace Bitmap Fonts",
+			"description": "Use unified localized bitmap fonts (.fnt/.png) instead of switching per-string between Korean and English fonts.",
+			"type": "bool",
+			"default": true
+		},
+		"use-bundled-pack": {
+			"name": "Use Bundled Texture Pack",
+			"description": "Automatically apply the bundled texture pack folder (e.g. GDKP) as a default search path for fonts and Happy Textures compatibility.",
+			"type": "bool",
+			"default": true
+		},
+		"replace-sprites": {
+			"name": "Replace Text Sprites",
+			"description": "Override text-based button graphics using bundled TranslatedFrames sprite sheets.",
+			"type": "bool",
+			"default": true
+		},
+		"log-untranslated": {
+			"name": "Log Untranslated Strings",
+			"description": "Record untranslated UI strings to dated files under untranslated_logs in the mod save folder.",
+			"type": "bool",
+			"default": true
+		},
+		"number-decimal-places": {
+			"name": "Number Decimal Places",
+			"description": "Maximum decimal places shown for Korean compact number units (K, M, B).",
+			"type": "int",
+			"default": 1,
+			"min": 0,
+			"max": 3
+		}
+	},
+	"resources": {
+		"files": [
+			"resources/fonts/*",
+			"resources/lang/*.json",
+			"resources/spritesheets/*"
+		]
+	}
+}
